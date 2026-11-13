@@ -8,6 +8,7 @@ const files = {
   "/style.css": ["style.css", "text/css"],
   "/game.js": ["game.js", "text/javascript"],
   "/songs.js": ["songs.js", "text/javascript"],
+  "/polish.js": ["polish.js", "text/javascript"],
   "/record.svg": ["record.svg", "image/svg+xml"],
 };
 

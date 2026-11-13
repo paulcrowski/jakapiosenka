@@ -51,6 +51,13 @@ progress { flex: 1; min-width: 0; height: 8px; accent-color: var(--lime); }
 .game-copy { margin: 17px 0; }
 .game h2 { margin: 0 0 7px; font-size: clamp(1.15rem, 2.3vw, 1.45rem); letter-spacing: -.035em; }
 .game p, .steps p { color: var(--muted); margin: 0; font-size: .92rem; line-height: 1.4; }
+.catalog-picker { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.catalog-picker label { color: var(--muted); font-size: .85rem; }
+.catalog-picker select { flex: 1; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--cream); background: var(--ink); font: inherit; }
+.catalog-picker select:disabled { opacity: .65; }
+.game .family-turn { color: var(--lime); margin-bottom: 12px; font-weight: 700; }
+.round-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 7px; }
+.round-actions .secondary { margin: 0; min-height: 44px; }
 .primary { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 57px; padding: 0 17px; gap: 8px; border: 0; border-radius: 12px; background: var(--lime); color: #191e0c; font-weight: 900; }
 .primary span:last-child { font-size: 1.36rem; }
 .primary:hover:not(:disabled) { background: #e6ff87; }
