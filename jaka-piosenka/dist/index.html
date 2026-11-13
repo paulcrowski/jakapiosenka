@@ -52,9 +52,28 @@
           </div>
           <div class="game-copy" role="status">
             <h2 id="round-title">Gotowi na pierwszy kawałek?</h2>
-            <p id="hint">Po kliknięciu odwróć telefon. Odtwarzacz może zdradzić odpowiedź.</p>
+            <p id="hint">Po kliknięciu masz 3 sekundy na odłożenie telefonu ekranem do dołu.</p>
           </div>
+          <div class="catalog-picker">
+            <label for="catalog">Kategoria</label>
+            <select id="catalog">
+              <option value="mix">Miks</option>
+            </select>
+          </div>
+          <div class="catalog-picker" id="family-picker" hidden>
+            <label for="kids-category">Kategoria dzieci</label>
+            <select id="kids-category"></select>
+          </div>
+          <div class="catalog-picker" id="parents-picker" hidden>
+            <label for="parents-decade">Dekada rodziców</label>
+            <select id="parents-decade"></select>
+          </div>
+          <p id="family-turn" class="family-turn" hidden></p>
           <button type="button" class="primary" id="main-button"><span>Losuj piosenkę</span><span aria-hidden="true">↗</span></button>
+          <div class="round-actions" id="round-actions" hidden>
+            <button type="button" class="secondary" id="replay">Odtwórz jeszcze raz</button>
+            <button type="button" class="secondary" id="takeover">Przejmij rundę</button>
+          </div>
           <button type="button" class="secondary" id="skip" hidden>Pomiń utwór</button>
         </section>
       </section>
