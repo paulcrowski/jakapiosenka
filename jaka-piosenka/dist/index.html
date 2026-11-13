@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#151611">
+  <meta name="description" content="Losuj 30 sekund muzyki z YouTube i zgaduj tytuł, wykonawcę oraz rok.">
+  <title>Jaka piosenka? — Quiz muzyczny</title>
+  <link rel="icon" href="./record.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="brand"><img src="./record.svg" width="27" height="27" alt=""> JAKA PIOSENKA?</div>
+      <span class="edition">QUIZ MUZYCZNY</span>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="intro">
+          <p class="eyebrow"><span></span> QUIZ DO GRANIA NA GŁOS</p>
+          <h1 id="title">Jaka<br> piosenka<span>?</span></h1>
+          <p class="lead">Masz 30 sekund muzyki. Zgadnij tytuł, wykonawcę i rok albo dekadę.</p>
+        </div>
+        <section class="game" aria-labelledby="round-title">
+          <div class="game-top">
+            <span id="round-label">GOTOWI DO GRY?</span>
+            <span class="live" id="mode">START</span>
+          </div>
+          <div class="stage" id="stage">
+            <div class="art" id="art" aria-hidden="true">
+              <span class="spark one">✦</span><span class="spark two">✧</span>
+              <div class="vinyl"><div class="label"><span></span></div></div>
+              <span class="spark three">✦</span>
+            </div>
+            <div class="player-shell" id="player-shell" hidden></div>
+            <div class="clock" id="clock" hidden>
+              <progress id="progress" max="30" value="0" aria-label="Czas odtworzonego fragmentu"></progress>
+              <span id="remaining" aria-hidden="true">0:30</span>
+            </div>
+            <div class="answer" id="answer" hidden>
+              <dl>
+                <div><dt>Tytuł</dt><dd id="song"></dd></div>
+                <div><dt>Wykonawca</dt><dd id="artist"></dd></div>
+                <div><dt>Rok / dekada</dt><dd id="year"></dd></div>
+              </dl>
+              <a id="video-link" target="_blank" rel="noopener noreferrer">Otwórz na YouTube ↗</a>
+            </div>
+          </div>
+          <div class="game-copy" role="status">
+            <h2 id="round-title">Gotowi na pierwszy kawałek?</h2>
+            <p id="hint">Po kliknięciu odwróć telefon. Odtwarzacz może zdradzić odpowiedź.</p>
+          </div>
+          <button type="button" class="primary" id="main-button"><span>Losuj piosenkę</span><span aria-hidden="true">↗</span></button>
+          <button type="button" class="secondary" id="skip" hidden>Pomiń utwór</button>
+        </section>
+      </section>
+
+      <ol class="steps" aria-label="Jak grać">
+        <li><span>01</span><div><strong>Losuj</strong><p>Kliknij i odwróć telefon.</p></div></li>
+        <li><span>02</span><div><strong>Słuchaj</strong><p>Fragment zatrzyma się po 30 s.</p></div></li>
+        <li><span>03</span><div><strong>Zgaduj</strong><p>Powiedz odpowiedź i odkryj kartę.</p></div></li>
+      </ol>
+    </main>
+    <footer><span>JAKA PIOSENKA?</span><span>MUZYKA Z YOUTUBE</span></footer>
+  </div>
+</body>
+</html>
