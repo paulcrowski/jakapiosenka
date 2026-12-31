@@ -2,7 +2,7 @@
 
 To jest główny punkt wejścia. Z polecenia użytkownika ustal oczekiwany wynik, kryteria sukcesu i ograniczenia. Sprawdź stan projektu, nazwij najważniejszą przeszkodę i wybierz najmniejszą zmianę, która przybliża wynik.
 
-Projekt ma być prostą grą na telefon. Zakres gry kończy się na losowaniu piosenki z YouTube i pokazaniu wyniku. Przed zmianą gry sprawdź istniejącą aplikację w `jaka-piosenka/`.
+Aktualna gra V15 w `site/` obsługuje jeden telefon oraz wspólne pokoje TV i 2–8 telefonów. `jaka-piosenka/` to wersja historyczna. Zachowuj szybki start, QR, prywatne klucze graczy i brak teledysku na TV; pliki audio użytkownika pozostają lokalne. Przed zmianą aktualnej gry uruchom w `site/` `npm test`, `npm run typecheck` i `npm run build`. Nie zapisuj produkcyjnych kluczy, danych pokoi ani identyfikatora projektu Sites w publicznym repozytorium.
 
 ## Tryby pracy
 

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#151611">
+  <meta name="description" content="Losuj 30 sekund muzyki z YouTube i zgaduj tytuł, wykonawcę oraz rok.">
+  <title>Jaka piosenka? — Quiz muzyczny</title>
+  <link rel="icon" href="./record.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=15">
+  <script type="module" src="./game.js?v=14"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="brand"><img src="./record.svg" width="27" height="27" alt=""> JAKA PIOSENKA?</div>
+      <div style="display:flex;gap:6px;align-items:center"><a href="room.html" style="border:1px solid var(--line);border-radius:12px;padding:9px 10px;text-decoration:none;color:var(--lime);font-weight:750;white-space:nowrap;font-size:.80rem" aria-label="Graj wspólnie na TV">📺 TV</a><button id="lang" type="button" aria-label="English">EN</button></div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="intro">
+          <h1 id="title">Zgadnij po fragmencie<span>.</span></h1>
+          <p class="lead">Tytuł, wykonawca i rok albo dekada. Macie 30 sekund muzyki.</p>
+
+        </div>
+        <section class="game" aria-labelledby="round-title">
+          <div class="game-top">
+            <span id="round-label">GOTOWI DO GRY?</span>
+            <span class="live" id="mode">START</span>
+          </div>
+          <div class="stage" id="stage">
+            <div class="art" id="art" aria-hidden="true">
+              <span class="spark one">✦</span><span class="spark two">✧</span>
+              <div class="vinyl"><div class="label"><span></span></div></div>
+              <span class="spark three">✦</span>
+            </div>
+            <div class="clock" id="clock" hidden>
+              <progress id="progress" max="30" value="0" aria-label="Czas odtworzonego fragmentu"></progress>
+              <span id="remaining" aria-hidden="true">0:30</span>
+            </div>
+            <div class="player-shell" id="player-shell" hidden></div>
+            <div class="answer" id="manual-card" hidden>
+              <p class="lead" id="manual-label">Tylko dla prowadzącego</p>
+              <dl><div><dt id="manual-song-label">Tytuł</dt><dd id="manual-song"></dd></div><div><dt id="manual-artist-label">Wykonawca</dt><dd id="manual-artist"></dd></div></dl>
+            </div>
+            <div class="answer" id="answer" hidden>
+              <dl>
+                <div><dt>Tytuł</dt><dd id="song"></dd></div>
+                <div><dt>Wykonawca</dt><dd id="artist"></dd></div>
+                <div><dt>Rok / dekada</dt><dd id="year"></dd></div>
+              </dl>
+              <a id="video-link" target="_blank" rel="noopener noreferrer">Otwórz na YouTube ↗</a>
+            </div>
+          </div>
+          <div class="game-copy" role="status">
+            <h2 id="round-title">Gotowi na pierwszy kawałek?</h2>
+            <p id="hint">Po kliknięciu masz 3 sekundy na odłożenie telefonu ekranem do dołu.</p>
+          </div>
+          <div id="settings">
+            <label><input id="flash" type="checkbox"><span> Błyskawiczny · 5 s</span></label>
+            <label><input id="auto" type="checkbox"><span> Bezobsługowy</span></label>
+          </div>
+          <p id="timer" role="status" hidden></p>
+          <details id="categories">
+            <summary><small>Wybierz jedną lub kilka kategorii</small><span id="selection"></span></summary>
+            <div id="genres"></div>
+            <p>Top 250 · świat według <a href="https://kworb.net/spotify/songs_2026.html" target="_blank" rel="noopener">Kworb / Spotify</a> z 25.12.2026. W tej puli zgadujecie tytuł i wykonawcę.</p>
+            <p id="genre-note" hidden></p>
+          </details>
+          <div class="catalog-picker" id="family-picker" hidden>
+            <label for="kids-category">Kategoria dzieci</label>
+            <select id="kids-category"></select>
+          </div>
+          <div class="catalog-picker" id="parents-picker" hidden>
+            <label for="parents-decade">Dekada rodziców</label>
+            <select id="parents-decade"></select>
+          </div>
+          <p id="family-turn" class="family-turn" hidden></p>
+          <button type="button" class="primary" id="main-button"><span>Losuj piosenkę</span><span aria-hidden="true">→</span></button>
+          <div class="round-actions" id="round-actions" hidden>
+            <button type="button" class="secondary" id="replay">Odtwórz jeszcze raz</button>
+            <button type="button" class="secondary" id="takeover">Przejmij rundę</button>
+          </div>
+          <button type="button" class="secondary" id="skip" hidden>Pomiń utwór</button>
+        </section>
+      </section>
+
+    </main>
+    <footer class="creator-credit"><a href="https://paulcrow.pl/" target="_blank" rel="noopener noreferrer" aria-label="Paul Crow — creator">Paul Crow · paulcrow.pl</a></footer>
+  </div>
+</body>
+</html>

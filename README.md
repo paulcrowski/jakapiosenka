@@ -1,25 +1,60 @@
-# Jaka piosenka?
+# Jaka piosenka? / Guess the song
 
-Quiz muzyczny na jeden telefon. Wylosuj utwór, posłuchaj 30 sekund z YouTube i spróbuj zgadnąć tytuł, wykonawcę i rok lub dekadę. Potem odsłoń odpowiedź. Gra miesza listę i przechodzi przez wszystkie utwory przed kolejnym tasowaniem.
+**[Zagraj online / Play online](https://jaka-piosenka-quiz-30.morepol00.chatgpt.site)** · [Paul Crow](https://paulcrow.pl/)
 
-## Jak zagrać
+## Polski
 
-Potrzebujesz Node.js i połączenia z internetem. W katalogu głównym uruchom:
+Rodzinny quiz muzyczny na jeden telefon lub na TV i 2–8 telefonów. Wspólny pokój, QR, lobby, ręczny start i punkty na telefonach. Telewizor pokazuje zegar i wyniki, nie teledysk. Odtwarzaj muzykę z własnego, uprawnionego źródła lub opcjonalnie z własnych lokalnych plików audio; pliki nie są wysyłane do serwera.
+
+1. Wybierz **TV i telefony** i utwórz pokój z pseudonimami.
+2. Otwórz ekran TV (Chrome Cast, AirPlay lub HDMI); gracze skanują QR i wybierają miejsce.
+3. Gdy wszyscy dołączą, gospodarz uruchamia rundę. Na telefonie można zapisać maksymalnie 3 punkty: tytuł, wykonawca, rok/dekada. Odpowiedź pojawia się po odsłonięciu.
+
+Klasyczny quiz działa na jednym urządzeniu, z trybem dzieci kontra rodzice i PL/EN. Kategorie obejmują dekady, miks, polskie hity, K-pop, Top 250, Disco polo (37), Rock (183), Latino (114) i French (47). Cztery nowe kategorie to 381 kart **metadanych**, nie nagrania: tytuł jest losowany, a muzykę odtwarza prowadzący z własnego źródła.
+
+## English
+
+A family music quiz on one phone or a TV with 2–8 phones. Shared rooms, QR joining, a waiting lobby, manual start and mobile scoring. The TV displays the timer and scores, not music videos. Play music from your own authorized source, or optionally use your own local audio files; these files never reach the server.
+
+1. Choose **TV and phones**, create a room and enter nicknames.
+2. Open the TV screen (Chrome Cast, AirPlay or HDMI); players scan the QR code and select a seat.
+3. Start when everyone has joined. Score up to three points on each phone: title, artist and year/decade. Answers are revealed at the end of the round.
+
+The classic single-device quiz offers Polish/English and children-versus-parents mode. Categories include decades, mixed hits, Polish hits, K-pop, Top 250, Disco polo (37), Rock (183), Latino (114) and French (47). The four new categories contain 381 **metadata cards**, not recordings; the host plays from their own authorized source. The multiplayer UI is currently Polish.
+
+## Uruchomienie lokalne / Local setup
+
+Node.js 22.13+; from the repository root, run `cd site` first. The full room game requires the Cloudflare Worker and a local D1 database, not a static file server.
 
 ```sh
-node jaka-piosenka/serve.mjs
+npm ci
+npm run build
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --file drizzle/0000_music_rooms.sql --persist-to .wrangler/state
+npm start
 ```
 
-Na komputerze otwórz [localhost:5173](http://localhost:5173/). Na telefonie podłączonym do tej samej sieci Wi-Fi otwórz adres wypisany przez serwer. Jeśli YouTube zablokuje automatyczny start, dotknij ▶. Jeśli film jest niedostępny, wylosuj inny.
+Open the local address printed by Wrangler (normally http://127.0.0.1:8787). To play across real devices, use the public live URL above. The default local server is loopback-only. A self-hosted deployment must configure its own D1 binding/database and migrations; do not copy production credentials or room data.
 
-## Gdzie jest kod
+## Testy / Tests
 
-- [Lista utworów](jaka-piosenka/dist/songs.js) zawiera ID filmu, tytuł, wykonawcę, rok wydania nagrania i początek fragmentu w sekundach.
-- [Logika gry](jaka-piosenka/dist/game.js) obsługuje losowanie, odtwarzanie i odsłanianie odpowiedzi.
-- [HTML](jaka-piosenka/dist/index.html) i [CSS](jaka-piosenka/dist/style.css) definiują ekran gry.
+```sh
+npm test
+npm run typecheck
+npm run build
+```
 
-Serwer podaje pliki bezpośrednio z `jaka-piosenka/dist/`. Do uruchomienia gry nie trzeba instalować paczek npm ani wykonywać buildu.
+Tests use isolated SQLite and simulated browser clients; no production rooms or music are accessed. The TV and phone flows were previously browser-tested; a physical TV is not certified by automated tests. Rooms expire after 12 hours. Share room codes only with your group; do not use full personal details.
 
-## Praca nad projektem
+## Kod / Source
 
-[AGENTS.md](AGENTS.md) i [przewodnik workflow](docs/AGENT_READY_WORKFLOW.md) opisują zakres zmian i weryfikację. Przy aktywnym zadaniu uruchom `npm run gate:local`. Bez pierwszego commita użyj `npm run gate:starter`. Na Windows możesz zastąpić `npm` przez `npm.cmd`.
+The active V15 source is in `site/`. The previous standalone single-phone version remains in `jaka-piosenka/` for historical reference; do not use it to start the current multiplayer game.
+
+Poniższe ścieżki są względem `site/`. Poprzedni quiz pozostaje w `jaka-piosenka/` jako wersja archiwalna.
+
+
+- [`site/public/play/`](site/public/play/) — classic quiz, TV and phone interface, metadata catalogs and QR assets.
+- [`site/app/api/room/route.ts`](site/app/api/room/route.ts) — room, round and score API; [`site/drizzle/`](site/drizzle/) — schema migration.
+- `test-room-api.mjs`, `test-room-client.mjs`, `test-genres.mjs` — automated checks.
+- Metadata sources: [YouTube Music Hits](https://huggingface.co/datasets/akbargherbal/youtube-music-hits) (Wikidata), [Songseeker Hitster Playlists](https://github.com/andygruber/songseeker-hitster-playlists), and [Kworb/Spotify](https://kworb.net/spotify/songs_2026.html). Existing catalog and QR library attributions: `public/play/catalog-license.txt`, `public/play/qrcode-license.txt`. No audio files are distributed in this repository. Classic legacy catalog references are preserved from the original application; use authorized playback only.
+
+**Twórca / Creator:** [Paul Crow](https://paulcrow.pl/).
