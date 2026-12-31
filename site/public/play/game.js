@@ -125,7 +125,10 @@ function addOption(select, key, label) {
 }
 
 const choices = ["mix", "top", "polish", "k-pop", ...genreKeys, ...decades, "family"];
-const selected = new Set(load("categories", ["mix"]).filter(k => choices.includes(k)));
+const storedCategories = load("categories", ["mix"]);
+const validCategories = Array.isArray(storedCategories) ? storedCategories.filter(k => choices.includes(k)) : [];
+// Mix and family are exclusive modes, even after an old/corrupt saved preference.
+const selected = new Set(validCategories.includes("family") ? ["family"] : validCategories.includes("mix") ? ["mix"] : validCategories);
 if (!selected.size) selected.add("mix");
 const nameOf = key => labels[key] ?? decadeLabel(Number(key));
 for (const key of choices) {
@@ -297,7 +300,16 @@ function show(next) {
   updateFamily();
 }
 
-const historyById = load("history", {});
+const savedHistory = load("history", {});
+const historyById = Object.create(null);
+const catalogIds = new Set([...pools.values()].flatMap(pool => pool.map(track => track[0])));
+if (savedHistory && typeof savedHistory === "object" && !Array.isArray(savedHistory)) {
+  for (const [id, value] of Object.entries(savedHistory)) {
+    if (!catalogIds.has(id) || !value || typeof value !== "object") continue;
+    historyById[id] = {seen:value.seen === true};
+    if (Number.isInteger(value.start) && value.start >= 5 && value.start <= 49) historyById[id].start = value.start;
+  }
+}
 const failed = new Set();
 let clipStart, attempts = 0;
 const pick = items => items[Math.floor(Math.random()*items.length)];
@@ -306,14 +318,15 @@ function draw(key) {
   const groups = keys.map(k => pools.get(k).filter(x => !failed.has(x[0])))
     .filter(group => group.length);
   if (!groups.length) return null;
-  const group = pick(groups);
-  const unseen = group.filter(([id]) => !historyById[id]?.seen);
-  if (!unseen.length) {
-    for (const [id] of group) historyById[id].seen = false;
+  // Keep the category-balanced draw, but never reset just one exhausted category.
+  // A new cycle starts only when all eligible IDs in the selected pools were played.
+  let available = groups.map(group => group.filter(([id]) => !historyById[id]?.seen)).filter(group => group.length);
+  if (!available.length) {
+    for (const group of groups) for (const [id] of group) historyById[id].seen = false;
+    available = groups;
   }
-  const options = unseen.length ? unseen : group;
-  const others = options.filter(x => x !== current);
-  const track = pick(others.length ? others : options);
+  const withoutCurrent = available.map(group=>group.filter(x=>x[0]!==current?.[0])).filter(group=>group.length);
+  const track = pick(pick(withoutCurrent.length ? withoutCurrent : available));
   const previous = historyById[track[0]]?.start;
   clipStart = 5 + Math.floor(Math.random()*45);
   if (clipStart === previous) clipStart = clipStart === 49 ? 5 : clipStart+1;
@@ -368,6 +381,7 @@ function attachPlayer(session) {
         if (data === YT.PlayerState.PLAYING) {
           clearTimeout(session.timeout);
           if (!session.started) {
+            if (!session.replay) globalThis.quizMetrics?.classicRound();
             historyById[current[0]] = {seen:true, start:session.start};
             save("history",historyById);
 
@@ -435,6 +449,7 @@ function startManualRound() {
   save("history",historyById);
   setTime(0);
   show("manualListening");
+  globalThis.quizMetrics?.classicRound();
   const began = Date.now();
   clearInterval(manualTimer);
   manualTimer = setInterval(() => {

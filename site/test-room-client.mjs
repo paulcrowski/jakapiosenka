@@ -17,13 +17,14 @@ class Element{
   removeAttribute(){}
 }
 const el=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id)};
-const document={getElementById:el,body:new Element(),querySelector:()=>null};
+const document={getElementById:el,body:new Element(),querySelector:()=>null,visibilityState:'visible'};
 const location={search:'',href:'https://test.invalid/play/room.html'};
 const sessionStorage={getItem:k=>session.get(k)??null,setItem:(k,v)=>session.set(k,v),removeItem:k=>session.delete(k)};
 function fetch(url,options){
   return new Promise((resolve,reject)=>network.push({url,options,resolve,reject}));
 }
-const context=vm.createContext({
+const metrics=[];
+const context=vm.createContext({quizMetrics:{roomRound:first=>metrics.push(first),created(){}},
   document,location,sessionStorage,crypto:webcrypto,history:{replaceState(){}},URL,URLSearchParams,AbortController,Blob,TextDecoder,fetch,
   navigator:{},window:{qrcode:()=>({addData:s=>{qrValue=s},make(){},createSvgTag:()=>'<svg>QR</svg>'})},
   songs:[],kpop:[],top250:[],polishHits:[],genrePools,
@@ -89,7 +90,7 @@ pass('external reveal enables all categories, one score request in flight');
 
 const failure=test.poll();network.shift().reject(new Error('offline'));await failure;
 assert.equal(test.get().pollFailures,1);
-assert.ok([...timers.values()].some(t=>t.delay===1300));
+assert.ok([...timers.values()].some(t=>t.delay===2400));
 pass('temporary network failure retries with backoff');
 
 test.setRoom(b,'host',null);
@@ -169,3 +170,14 @@ for (const [genre, pool] of genrePools) {
   pass('category '+genre+' draws all '+pool.length+' distinct metadata cards without audio requests');
 }
 console.log(count+' runtime client regression groups passed.');
+
+// A background GET can observe round 1 before the host's START response arrives.
+test.setRoom(b,'host','host-b');
+let waiting=test.poll();respond(network.shift(),state(b,'waiting',0,null,[0,1]));await waiting;
+const startRaced=test.startExternal(),startReq=network.shift();
+const newer=test.poll();respond(network.shift(),{...state(b,'listening',1,null,[0,1]),externalRound:true});await newer;
+respond(startReq,{ok:true});await settle();respond(network.shift(),{...state(b,'listening',1,null,[0,1]),externalRound:true});await startRaced;
+assert.equal(metrics.at(-1),true,'first game must not disappear after an intervening poll');
+assert.ok([...timers.values()].some(t=>t.delay===850));
+document.visibilityState='hidden';const bg=test.poll();respond(network.shift(),{...state(b,'listening',1,null,[0,1]),externalRound:true});await bg;assert.ok([...timers.values()].some(t=>t.delay===2500));
+console.log('PASS stable first-round metric despite overlapping GET; hidden tabs poll less frequently');

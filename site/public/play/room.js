@@ -80,6 +80,7 @@ async function create(){
   const pending=pendingCreate||{players:names,creationKey:retryKey()};
   savePendingCreate(pending);
   const r=await call('create',pending);
+  globalThis.quizMetrics?.created();
   savePendingCreate(null);
   changeRoom();mode='host';code=r.code;hostKey=r.hostKey;
   localSave();updateUrl();configureChannel();await poll();$('share').open=false;
@@ -210,7 +211,10 @@ async function poll(){
   clearTimeout(deadline);
   if(isCurrent()){
    pollAbort=null;
-   if(retry&&valid(code))pollTimer=setTimeout(poll,Math.min(5000,650*(2**Math.min(pollFailures,3))));
+   if(retry&&valid(code)){
+    const base=data?.phase==='finished'?5000:document.visibilityState==='hidden'?2500:data?.phase==='waiting'?1000:data?.phase==='reveal'?1200:850;
+    pollTimer=setTimeout(poll,Math.min(8000,base*(2**Math.min(pollFailures,3))));
+   }
   }
  }
 }
@@ -245,7 +249,7 @@ function pickCatalog(){clipOffset=0;let v=$('category').value,pool=genrePools.ge
 async function startExternal(){
  if(controlBusy||externalBusy||!data||!['waiting','reveal'].includes(data.phase))return;
  externalBusy=true;controlBusy=true;
- try{file=null;$('audio').pause();bc?.postMessage({kind:'stop'});assignMeta('','','');await call('start',{hostKey,round:data.round,seconds:Number($('autoSeconds').value),external:true});externalRound=true;localSave();await poll();notice('Runda rozpoczęta. Odtwórz utwór na swoim urządzeniu.')}
+ try{const roundBefore=data.round;file=null;$('audio').pause();bc?.postMessage({kind:'stop'});assignMeta('','','');await call('start',{hostKey,round:roundBefore,seconds:Number($('autoSeconds').value),external:true});globalThis.quizMetrics?.roomRound(roundBefore===0);externalRound=true;localSave();await poll();notice('Runda rozpoczęta. Odtwórz utwór na swoim urządzeniu.')}
  catch(e){notice(e.message)}finally{controlBusy=false;externalBusy=false;if(data)renderHost()}
 }
 async function revealExternal(){
@@ -263,7 +267,7 @@ async function start(){
   let next=data.round+1;
   if(file&&route==='host'){let a=$('audio');a.currentTime=clipOffset;await a.play()}
   if(file&&route==='tv')bc.postMessage({kind:'stage',round:next,file,offset:clipOffset});
-  await call('start',{hostKey,round:data.round,seconds});startRound=next;
+  await call('start',{hostKey,round:data.round,seconds});globalThis.quizMetrics?.roomRound(next===1);startRound=next;
   localSave();await poll();
   if(file&&route==='tv')bc.postMessage({kind:'play',round:next});
   notice('Runda rozpoczęta.');return true;
@@ -349,4 +353,5 @@ $('tvAudio').addEventListener('ended',()=>{if(mode==='tv')bc?.postMessage({kind:
 $('audio').addEventListener('ended',()=>{if(autoRunning)autoElapsed=true});
 setInterval(()=>{void autoStep();if(externalRound&&data?.phase==='listening'&&Date.now()+offset>=data.endAt)void revealExternal()},350);
 setInterval(tick,160);
+if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&valid(code))void poll()});
 setup();if(valid(code)){configureChannel();void poll()}

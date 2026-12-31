@@ -30,10 +30,11 @@ Node.js 22.13+; from the repository root, run `cd site` first. The full room gam
 npm ci
 npm run build
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --file drizzle/0000_music_rooms.sql --persist-to .wrangler/state
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --file drizzle/0001_quiz_usage_daily.sql --persist-to .wrangler/state
 npm start
 ```
 
-Open the local address printed by Wrangler (normally http://127.0.0.1:8787). To play across real devices, use the public live URL above. The default local server is loopback-only. A self-hosted deployment must configure its own D1 binding/database and migrations; do not copy production credentials or room data.
+Run the migrations in order only on a fresh local database; if you already have V15, apply only 0001. `node serve.mjs` now starts the same full local Worker as `npm start`. Open the local address printed by Wrangler (normally http://127.0.0.1:8787). To play across real devices, use the public live URL above. The default local server is loopback-only. A self-hosted deployment must configure its own D1 binding/database and migrations; do not copy production credentials or room data.
 
 ## Testy / Tests
 
@@ -47,7 +48,7 @@ Tests use isolated SQLite and simulated browser clients; no production rooms or 
 
 ## Kod / Source
 
-The active V15 source is in `site/`. The previous standalone single-phone version remains in `jaka-piosenka/` for historical reference; do not use it to start the current multiplayer game.
+The active V17 source is in `site/`. The previous standalone single-phone version remains in `jaka-piosenka/` for historical reference; do not use it to start the current multiplayer game.
 
 Poniższe ścieżki są względem `site/`. Poprzedni quiz pozostaje w `jaka-piosenka/` jako wersja archiwalna.
 
@@ -58,3 +59,18 @@ Poniższe ścieżki są względem `site/`. Poprzedni quiz pozostaje w `jaka-pios
 - Metadata sources: [YouTube Music Hits](https://huggingface.co/datasets/akbargherbal/youtube-music-hits) (Wikidata), [Songseeker Hitster Playlists](https://github.com/andygruber/songseeker-hitster-playlists), and [Kworb/Spotify](https://kworb.net/spotify/songs_2026.html). Existing catalog and QR library attributions: `public/play/catalog-license.txt`, `public/play/qrcode-license.txt`. No audio files are distributed in this repository. Classic legacy catalog references are preserved from the original application; use authorized playback only.
 
 **Twórca / Creator:** [Paul Crow](https://paulcrow.pl/).
+
+## V16 — prywatna analityka / private analytics
+
+`/stats` displays daily anonymous aggregates to the signed-in owner only. Set `QUIZ_STATS_OWNER_EMAIL` as a runtime secret; never commit its value. Public traffic sends only an event, mode and coarse source (X/direct/other) to `/api/usage`; no cookies or visitor identifiers are created for analytics. DNT/GPC are honored. Visits are page openings, not unique humans, and bots/tests may inflate counts. The game remains public; the statistics are not linked from the game. Apply `drizzle/0001_quiz_usage_daily.sql` after the original migration for self-hosting.
+
+Panel `/stats` wyłącznie dla zalogowanego właściciela. Liczniki otwarć, gier, rund, pokojów i wejść z X. Nie zapisujemy identyfikatorów odwiedzających, IP, kodów pokoi ani pełnych adresów. Udostępnij `/play/index.html?utm_source=x`, aby rozpoznać wejścia z X. Otwarcia to nie liczba unikalnych osób. W konfiguracji produkcji ustaw `QUIZ_STATS_OWNER_EMAIL` jako sekret, a lokalnie w nieśledzonym `.dev.vars`. Nie publikuj wartości sekretu.
+
+## V17 — audit fixes / poprawki po audycie
+
+- Bounded recovery of invalid local preferences and history; exclusive mix/family modes.
+- Combined catalog: a new cycle starts only after all eligible IDs in the selected pools have been played. No immediate repeat on reshuffle.
+- No lost first-room start metric when polling overlaps the response; idle/hidden/finished screens poll less frequently, with immediate synchronization on return. The countdown still runs locally.
+- Root URL preserves the coarse X attribution tag; local legacy launcher now runs the current Worker rather than a missing static directory. Both migrations are documented.
+
+Testy regresji obejmują całe cykle łączonych kategorii, uszkodzone preferencje, wyścig pierwszej rundy i rzadsze odpytywanie w tle. Licznik jest prywatny; nie publikujemy żadnych danych z panelu. Dotychczasowe tryby gry i źródła muzyki pozostają bez rozszerzeń.
