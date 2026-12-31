@@ -1,35 +1,12 @@
-import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
-import { networkInterfaces } from "node:os";
-
-const port = Number(process.env.PORT || 5173);
-const files = {
-  "/": ["index.html", "text/html"],
-  "/style.css": ["style.css", "text/css"],
-  "/game.js": ["game.js", "text/javascript"],
-  "/songs.js": ["songs.js", "text/javascript"],
-  "/polish.js": ["polish.js", "text/javascript"],
-  "/record.svg": ["record.svg", "image/svg+xml"],
-};
-
-createServer(async (request, response) => {
-  const file = files[(request.url ?? "").split("?")[0]];
-  if (!file || !["GET", "HEAD"].includes(request.method)) {
-    response.writeHead(404).end();
-    return;
-  }
-  try {
-    const body = await readFile(new URL(`./dist/${file[0]}`, import.meta.url));
-    response.writeHead(200, { "Content-Type": `${file[1]}; charset=utf-8` });
-    response.end(request.method === "HEAD" ? undefined : body);
-  } catch {
-    response.writeHead(500).end();
-  }
-}).listen(port, "0.0.0.0", () => {
-  console.log(`Komputer: http://localhost:${port}/`);
-  for (const address of Object.values(networkInterfaces()).flat()) {
-    if (address.family === "IPv4" && !address.internal) {
-      console.log(`Telefon w tej samej sieci: http://${address.address}:${port}/`);
-    }
-  }
-});
+// Compatibility entry point: both classic and multiplayer use the same local Worker.
+import {existsSync} from "node:fs";
+import {spawnSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+const cwd=fileURLToPath(new URL(".",import.meta.url));
+if (!existsSync(new URL("./dist/server/wrangler.json",import.meta.url)) || !existsSync(new URL("./node_modules/wrangler/bin/wrangler.js",import.meta.url))) {
+  console.error("Najpierw / First: npm ci && npm run build; następnie zainicjuj D1 zgodnie z README.");
+  process.exit(1);
+}
+const result=spawnSync(process.execPath,["--import","./scripts/sites-env.mjs","./node_modules/wrangler/bin/wrangler.js","dev","--config","dist/server/wrangler.json","--local","--persist-to",".wrangler/state","--ip","127.0.0.1","--inspector-port","0"],{cwd,stdio:"inherit"});
+if(result.error){console.error(result.error.message);process.exit(1)}
+process.exit(result.status??1);

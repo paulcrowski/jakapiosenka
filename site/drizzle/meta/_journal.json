@@ -8,6 +8,13 @@
       "when": 1798567310753,
       "tag": "0000_music_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798719060228,
+      "tag": "0001_quiz_usage_daily",
+      "breakpoints": true
     }
   ]
 }
